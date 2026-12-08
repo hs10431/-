@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時空冒險家：尋找臺灣時光寶珠</title>
+    <!-- Load Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles to enhance the RPG feel */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1f2937 0%, #0f172a 100%); /* Dark, moody background */
+            color: #e5e7eb;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .rpg-container {
+            width: 95%;
+            max-width: 800px;
+            background-color: #374151; /* Darker panel */
+            border: 4px solid #fcd34d; /* Gold border for RPG feel */
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            padding: 24px;
+            border-radius: 16px;
+        }
+        .dialogue-box {
+            background-color: #1f2937;
+            border: 2px solid #6b7280;
+            padding: 16px;
+            border-radius: 8px;
+            min-height: 120px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.7);
+        }
+        .quest-title {
+            color: #10b981; /* Green color for quest names */
+        }
+        .hint-text {
+            color: #fca5a5; /* Light red for hints */
+        }
+        .feedback-success {
+            color: #a7f3d0;
+        }
+        .feedback-failure {
+            color: #fef08a;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container" class="rpg-container">
+    <h1 class="text-3xl font-bold text-center text-yellow-300 mb-6 border-b-2 border-yellow-300 pb-2">
+        📜 時空冒險家：尋找臺灣時光寶珠 ⏳
+    </h1>
+
+    <!-- Score and Status Display -->
+    <div class="flex justify-between items-center mb-6 p-3 bg-yellow-900 bg-opacity-50 rounded-lg border border-yellow-700">
+        <p class="text-lg font-semibold">🎯 當前關卡: <span id="quest-number">序章</span></p>
+        <p class="text-lg font-semibold">⚡ 時空能量（分數）: <span id="score-display" class="text-xl text-yellow-300">0</span> 分</p>
+    </div>
+
+    <!-- Main Game Content Area -->
+    <div id="game-content">
+        <!-- Dynamic content (Plot, Dialogue, Question) will be injected here -->
+    </div>
+
+    <!-- Input and Action Area -->
+    <div id="input-area" class="mt-8">
+        <label for="user-answer" class="block text-lg font-medium mb-2">你的行動：</label>
+        <div class="flex space-x-4">
+            <input type="text" id="user-answer" class="flex-grow p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:ring-2 focus:ring-yellow-500 border-none" placeholder="請輸入答案...">
+            <button id="submit-btn" onclick="checkAnswer()" class="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition duration-200 shadow-md">
+                確認回答
+            </button>
+        </div>
+        <p id="hint-display" class="hint-text mt-3 text-sm italic"></p>
+    </div>
+
+    <!-- Hidden element for end screen -->
+    <div id="end-screen" class="hidden text-center p-8 bg-gray-800 rounded-lg mt-8 border-4 border-yellow-500">
+        <!-- Ending content will be injected here -->
+    </div>
+
+</div>
+
+<script>
+    // --- Configuration: The Quiz Bank Data ---
+    const QUESTS = [
+        // 1. 荷蘭人來了！
+        { id: 1, chapter: "第一章", title: "神祕的海風", plot: "你踏上安平的海岸，海風帶來古老的語言。突然，一位荷蘭商人出現在你面前。", dialogue: "荷蘭商人：「你知道我們是在哪裡登陸的嗎？」", question: "荷蘭人於西元 1624 年在哪裡登陸臺灣？", hint: "台南的一個地方，現在有著名的古堡喔！", correct: ["安平"], score: 10, success: "太棒了！你聽懂荷蘭商人說的話！", failure: "他皺著眉頭……也許你要再想想？" },
+        { id: 2, chapter: "第一章", title: "古堡初現", plot: "你走進一座高大的城堡遺跡，牆上刻著荷蘭文字。", dialogue: "守門士兵看著你，用眼神示意：『說出這座城的名字，你就能通過。』", question: "荷蘭人在臺灣建立的第一座城堡叫什麼？", hint: "它現在就在「安平古堡」的位置喔。", correct: ["熱蘭遮城"], score: 10, success: "守門士兵點頭放你通行！你得到了第一片時光碎片！", failure: "士兵聽不懂你的回答……你被請出城了。" },
+        { id: 3, chapter: "第一章", title: "開墾的故事", plot: "你遇到了一群正在努力耕作的漢人農民。", dialogue: "農民：「唉，日子不好過啊！我們都是被從家鄉招募過來的。你可知我們是從哪兒來的？」", question: "荷蘭人從哪裡招募漢人來臺開墾？", hint: "就是臺灣隔海相望的大國。", correct: ["中國", "大陸"], score: 5, success: "你和農民聊得很開心！他們送你一個飽滿的稻穗。", failure: "農民搖搖頭說：你是不是走錯地方？" },
+        { id: 4, chapter: "第一章", title: "甜甜的寶物", plot: "你看到了一大片的甘蔗田，空氣中瀰漫著甜味。", dialogue: "一位工匠驕傲地說：「這是我們最重要的寶物！歐洲人都愛死它了！」", question: "荷蘭人主要輸出的甜甜作物是？", hint: "用來做糖果的原料！", correct: ["蔗糖", "糖"], score: 5, success: "工匠請你喝了一杯甜甜的甘蔗汁！", failure: "工匠搖頭說：不是這個，再想想！" },
+
+        // 2. 農民的憤怒
+        { id: 5, chapter: "第二章", title: "不滿的聲音", plot: "夜裡，你聽到農民們圍在一起憤怒地低語。", dialogue: "農民甲：「稅實在太重了！」農民乙：「士兵又欺壓我們！」他們口中的事件，你還記得嗎？", question: "因税重、士兵欺壓等原因而爆發的事件叫什麼？", hint: "一位農民的名字當作事件名稱。", correct: ["郭懷一事件"], score: 10, success: "你偷偷記下了這個名字，避開了危險的衝突。", failure: "他們不信任你，你只好趕快跑開了！" },
+        { id: 6, chapter: "第二章", title: "城牆再擴張", plot: "經歷了那場事件，荷蘭人決定加強防禦。", dialogue: "一位荷蘭官員正在監工，他大喊：『快！在那個地方建一座新的城！』", question: "郭懷一事件後，荷蘭人為擴大防衛而建造的城堡是？", hint: "現在位於赤崁樓附近。", correct: ["普羅民遮城"], score: 5, success: "你猜對了新城的設計圖！+5 時空能量！", failure: "你指錯了地點，官員生氣地叫你離開。" },
+
+        // 3. 北方的西班牙
+        { id: 7, chapter: "第三章", title: "北方的陌生面孔", plot: "你坐船到了臺灣北部，這裡的歐洲人穿著不一樣的盔甲！", dialogue: "一位西班牙士兵問你：『你知道我們首次來到這裡的登陸點嗎？』", question: "西班牙人於 1626 年在哪裡登陸臺灣？", hint: "現在是北部著名的海灣城市。", correct: ["雞籠", "基隆", "社寮島", "和平島"], score: 10, success: "哇！西班牙士兵跟你說『Gracias！』並給你一枚金幣！", failure: "士兵聽不懂你的口音，把你當成迷路的孩子。" },
+        { id: 8, chapter: "第三章", title: "北方的貿易站", plot: "你發現北方的城堡雖然沒有南方的大，但周圍堆滿了貨物。", dialogue: "一位修女說：「我們在這裡主要做的是什麼呢？」", question: "西班牙人在臺北建立城堡的主要目的為何？", hint: "他們想和中國商人買瓷器、絲綢。", correct: ["貿易", "傳教"], score: 5, success: "修女笑了：「答對了，傳教和貿易都很重要！」", failure: "修女搖頭嘆氣，表示你還沒找到重點。" },
+
+        // 4. 鄭成功的到來
+        { id: 9, chapter: "第四章", title: "新的希望", plot: "時間很快到了 1661 年，一位大英雄出現了！鄭成功帶著船隊浩浩蕩蕩而來。", dialogue: "鄭成功的士兵說：「將軍選擇臺灣作為基地，就是因為這裡離我們的家鄉很近！」", question: "鄭成功選擇臺灣作為基地，因為它靠近哪裡？", hint: "中國東南的一個省份。", correct: ["福建"], score: 5, success: "士兵給你一個肯定的眼神！看來你很熟悉戰略！", failure: "士兵搖頭，告訴你還要多看看地圖。" },
+        { id: 10, chapter: "第四章", title: "第一戰！", plot: "大軍開始攻城了！火砲聲震耳欲聾！", dialogue: "一位傳令兵大喊：「我們得先拿下這座城，再圍攻主城！」", question: "鄭成功攻打荷蘭人時，首先攻下什麼城？", hint: "不是熱蘭遮城喔！", correct: ["普羅民遮城"], score: 10, success: "你預測對了戰略，傳令兵稱讚你運籌帷幄！", failure: "你猜錯了目標，戰情陷入混亂。" },
+        { id: 11, chapter: "第四章", title: "最後一擊", plot: "經過漫長的圍城，荷蘭人終於決定投降、離開臺灣！", dialogue: "一位將軍沉重地寫下了最後的日期。", question: "荷蘭人在什麼年份撤離臺灣？", hint: "西元 16__ 年。", correct: ["1662"], score: 10, success: "歷史的轉捩點！你精準地記下了這個時刻！", failure: "時鐘滴答作響，時間是錯誤的！" },
+
+        // 5. 最終關：完成任務！
+        { id: 12, chapter: "最終關", title: "歐洲雙雄", plot: "你站在高處回望整個臺灣，兩個歐洲強國的旗幟曾在這裡飄揚。", dialogue: "時空守護者：「說出那兩個國家，證明你的記憶！」", question: "請寫出當時同時在臺灣活動的兩個歐洲國家。", hint: "兩個都在歐洲喔。答案請用逗號隔開。", correct: ["荷蘭,西班牙"], score: 5, success: "守護者滿意地點頭，兩道光束照亮了大地！", failure: "守護者嘆氣，還有一個國家你忘記了！" },
+        { id: 13, chapter: "最終關", title: "農民的不滿", plot: "你回想起那些漢人農民臉上的愁苦。", dialogue: "時空守護者：「請寫出農民不滿荷蘭人的『兩個』主要原因。」", question: "請寫出農民不滿荷蘭人的兩個原因。", hint: "想想他們的錢包和人身安全。", correct: ["稅重,士兵欺壓"], score: 5, success: "你替農民說出了心聲，獲得了他們的感謝！", failure: "還少了一個關鍵原因，再想想！" },
+        { id: 14, chapter: "最終關", title: "鄭成功的動機", plot: "鄭成功的旗幟上寫著大大的「反清復明」四個字。", dialogue: "時空守護者：「鄭成功來臺的目的之一是『反清復明』。對還是錯？」", question: "鄭成功來臺的目的之一是「反清復明」。對還是錯？", hint: "這是他對抗清朝的目標。", correct: ["對"], score: 5, success: "時空守護者：「沒錯！這是他最大的目標！」", failure: "時空守護者：「要對歷史的目標有信心！」" },
+        { id: 15, chapter: "最終關", title: "寫下最後的觀察", plot: "你已親眼見證了三個勢力在臺灣的活動。", dialogue: "時空守護者：「現在，用一句話總結這三個勢力來臺灣的不同目的！」", question: "請簡述荷蘭、西班牙、鄭成功這三者在臺灣活動的不同目的。(開放式，請盡量寫出關鍵字)", hint: "荷蘭：賺錢/貿易；西班牙：傳教/貿易；鄭成功：基地/反清。", correct: ["貿易", "傳教", "基地", "反清復明"], score: 10, success: "你擁有時空旅人的洞察力！最後一片時光寶珠碎片歸你了！", failure: "觀察不夠深入！再努力想想他們各自在圖謀什麼！" },
+    ];
+
+    // --- Game State Variables ---
+    let currentQuestIndex = 0;
+    let totalScore = 0;
+    const passingScore = 80;
+
+    // --- DOM Elements ---
+    const gameContent = document.getElementById('game-content');
+    const scoreDisplay = document.getElementById('score-display');
+    const questNumberDisplay = document.getElementById('quest-number');
+    const hintDisplay = document.getElementById('hint-display');
+    const inputArea = document.getElementById('input-area');
+    const userAnswerInput = document.getElementById('user-answer');
+    const submitBtn = document.getElementById('submit-btn');
+    const endScreen = document.getElementById('end-screen');
+
+    /**
+     * Renders the current quest on the screen.
+     */
+    function renderQuest() {
+        if (currentQuestIndex >= QUESTS.length) {
+            showEnding();
+            return;
+        }
+
+        const quest = QUESTS[currentQuestIndex];
+        questNumberDisplay.textContent = `${quest.chapter} / 第 ${quest.id} 關`;
+        hintDisplay.textContent = `💡 提示：${quest.hint}`;
+        userAnswerInput.value = '';
+        submitBtn.disabled = false;
+        
+        // Use an animated fade-in for fresh content
+        gameContent.innerHTML = `
+            <div class="quest-card bg-gray-700 p-6 rounded-xl shadow-lg animate-fadeIn">
+                <h3 class="text-2xl font-bold quest-title mb-3">
+                    ${quest.chapter} - ${quest.title}
+                </h3>
+                <div class="dialogue-box">
+                    <p class="mb-2 text-sm text-gray-400">【劇情敘述】</p>
+                    <p class="text-base mb-3">${quest.plot}</p>
+                    <p class="text-lg font-semibold text-yellow-300">
+                        ⭐ ${quest.dialogue}
+                    </p>
+                </div>
+                <div class="question-box p-4 bg-gray-600 rounded-lg">
+                    <p class="text-xl font-bold text-red-300">
+                        ❓ 任務：${quest.question}
+                    </p>
+                </div>
+            </div>
+        `;
+    }
+
+    /**
+     * Checks the user's answer against the correct one(s).
+     */
+    function checkAnswer() {
+        const quest = QUESTS[currentQuestIndex];
+        const userAnswer = userAnswerInput.value.trim().toLowerCase().replace(/[\s,，、/]/g, '');
+        const correctAnswers = quest.correct.map(a => a.toLowerCase().replace(/[\s,，、/]/g, ''));
+        let isCorrect = false;
+
+        // Special handling for multi-word or complex answers
+        if (quest.id === 12) { // 荷蘭、西班牙
+            isCorrect = (userAnswer.includes('荷蘭') && userAnswer.includes('西班牙'));
+        } else if (quest.id === 13) { // 稅重、士兵欺壓 (任兩項)
+            const keywords = ['稅重', '士兵欺壓', '乾旱', '收成差'];
+            let matchedCount = 0;
+            keywords.forEach(kw => {
+                if (userAnswer.includes(kw.toLowerCase())) {
+                    matchedCount++;
+                }
+            });
+            isCorrect = matchedCount >= 2;
+        } else if (quest.id === 15) { // 開放式 (荷蘭:貿易/賺錢, 西班牙:貿易/傳教, 鄭成功:基地/反清復明)
+            // Check for keywords in the open-ended answer
+            isCorrect = (userAnswer.includes('貿易') && (userAnswer.includes('傳教') || userAnswer.includes('賺錢'))) || 
+                        (userAnswer.includes('基地') || userAnswer.includes('反清'));
+            // Very simple keyword check for 5th grade level
+        } else {
+            // General check: if the user input matches any of the correct options
+            isCorrect = correctAnswers.some(a => userAnswer === a);
+        }
+
+        showFeedback(isCorrect, quest);
+    }
+
+    /**
+     * Displays feedback and handles scoring/progression.
+     * @param {boolean} isCorrect - Whether the answer was correct.
+     * @param {object} quest - The current quest object.
+     */
+    function showFeedback(isCorrect, quest) {
+        submitBtn.disabled = true;
+        
+        let feedbackHTML = '';
+        let feedbackText = '';
+        let scoreChange = 0;
+
+        if (isCorrect) {
+            scoreChange = quest.score;
+            totalScore += scoreChange;
+            feedbackText = quest.success;
+            feedbackHTML = `<p class="text-xl feedback-success font-bold mt-4">🎉 成功破關！(+${scoreChange} 分)</p>`;
+        } else {
+            scoreChange = 0;
+            feedbackText = quest.failure;
+            feedbackHTML = `<p class="text-xl feedback-failure font-bold mt-4">😭 任務失敗... (分數不變)</p>`;
+        }
+
+        // Add feedback message to the screen
+        gameContent.innerHTML += `
+            <div class="feedback-box p-4 rounded-lg mt-4 ${isCorrect ? 'bg-green-900 border-green-500' : 'bg-red-900 border-red-500'} border-2">
+                <p class="text-lg">${feedbackText}</p>
+                ${feedbackHTML}
+            </div>
+        `;
+
+        scoreDisplay.textContent = totalScore;
+
+        // Prepare for next turn
+        setTimeout(() => {
+            currentQuestIndex++;
+            renderQuest();
+        }, 3000); // Wait 3 seconds before moving to the next quest
+    }
+
+    /**
+     * Displays the final ending screen based on the total score.
+     */
+    function showEnding() {
+        gameContent.innerHTML = '';
+        inputArea.classList.add('hidden');
+        endScreen.classList.remove('hidden');
+
+        let endingMessage = '';
+        let endingTitle = '';
+        let endingClass = '';
+
+        if (totalScore >= passingScore) {
+            // Success Ending
+            endingTitle = "✨ 完美成功結局！ ✨";
+            endingMessage = `
+                <h2 class="text-4xl font-extrabold text-yellow-300 mb-4">${endingTitle}</h2>
+                <p class="text-2xl mb-6">恭喜你！你成功集滿「臺灣時光寶珠」！</p>
+                <p class="text-3xl font-bold text-green-400">最終時空能量：${totalScore} 分！</p>
+                <p class="text-xl mt-6">一道亮光閃過，你回到了現代校園。你的歷史知識讓時空守護者都佩服不已！你真是個了不起的時空冒險家！</p>
+                <button onclick="location.reload()" class="mt-8 px-8 py-4 bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold text-xl rounded-lg shadow-xl transition duration-300">
+                    再次展開冒險！
+                </button>
+            `;
+            endingClass = 'border-yellow-500';
+        } else {
+            // Failure Ending
+            endingTitle = "💦 時光碎片不足... 失敗結局 💦";
+            endingMessage = `
+                <h2 class="text-4xl font-extrabold text-red-400 mb-4">${endingTitle}</h2>
+                <p class="text-2xl mb-6">你收集到的時空碎片不夠... 最終時空能量只有：${totalScore} 分。</p>
+                <p class="text-xl mt-6">穿越的門緩緩關上，只剩下微弱的光。但別擔心！再多練習一次，你一定能成功！時空守護者在等你喔！</p>
+                <button onclick="location.reload()" class="mt-8 px-8 py-4 bg-red-600 hover:bg-red-700 text-white font-bold text-xl rounded-lg shadow-xl transition duration-300">
+                    重來一次！
+                </button>
+            `;
+            endingClass = 'border-red-500';
+        }
+        
+        endScreen.className = `text-center p-8 bg-gray-800 rounded-xl mt-8 border-4 ${endingClass}`;
+        endScreen.innerHTML = endingMessage;
+    }
+
+    // --- Initialization ---
+    function initializeGame() {
+        // Initial intro narrative
+        gameContent.innerHTML = `
+            <div class="quest-card bg-gray-700 p-6 rounded-xl shadow-lg">
+                <h3 class="text-2xl font-bold quest-title mb-3">
+                    🌟 序章：穿越時空的任務
+                </h3>
+                <div class="dialogue-box">
+                    <p class="mb-2 text-sm text-gray-400">【劇情敘述】</p>
+                    <p class="text-base mb-3">你是一位穿越到 17 世紀臺灣的小小冒險者。你必須解開各地的歷史任務，才能找到「臺灣時光寶珠」，回到現代！</p>
+                    <p class="text-lg font-semibold text-yellow-300">
+                        時空守護者：「準備好了嗎？點擊『確認回答』開始你的第一個任務！」
+                    </p>
+                </div>
+                <div class="question-box p-4 bg-gray-600 rounded-lg">
+                    <p class="text-xl font-bold text-red-300">
+                        ❓ 任務：你已經準備好成為時空冒險家了嗎？
+                    </p>
+                </div>
+            </div>
+        `;
+        // Use the submit button to start the game
+        submitBtn.onclick = () => {
+            currentQuestIndex = 0;
+            totalScore = 0;
+            scoreDisplay.textContent = totalScore;
+            userAnswerInput.value = '準備好了'; // Dummy answer for intro
+            renderQuest();
+            submitBtn.onclick = checkAnswer; // Change button function to checking answers
+        };
+        userAnswerInput.placeholder = '輸入「開始」或任何文字，然後點擊確認';
+    }
+
+    // Start the game when the page loads
+    window.onload = initializeGame;
+</script>
+
+</body>
+</html>
