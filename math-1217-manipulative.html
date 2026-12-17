@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1217 數學學習扶助｜互動教具操作室</title>
+  <style>
+    :root {
+      --bg: #fdf8ef;
+      --surface: #ffffff;
+      --surface-soft: #fff6e5;
+      --ink: #24303c;
+      --ink-muted: #5b6875;
+      --primary: #2b6cb0;
+      --primary-hover: #1e4e8c;
+      --accent-add: #d97706;
+      --accent-add-bg: #fef3c7;
+      --accent-mul: #0f766e;
+      --accent-mul-bg: #ccfbf1;
+      --accent-two: #7c3aed;
+      --accent-two-bg: #ede9fe;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --error: #b91c1c;
+      --error-bg: #fee2e2;
+      --border: #e2d9c8;
+      --shadow: 0 6px 20px rgba(36, 48, 60, 0.08);
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    :where(button, input, select, summary):focus-visible {
+      outline: 3px solid #ff0055;
+      outline-offset: 3px;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #2b6cb0 0%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 16px 20px;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.2);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-stat {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .btn-header {
+      background: #ffffff;
+      color: #1e4e8c;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      min-height: 40px;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .btn-header:hover {
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1120px;
+      margin: 20px auto 40px;
+      padding: 0 16px;
+      display: grid;
+      gap: 18px;
+    }
+
+    /* Question Navigator */
+    .q-nav {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .q-nav-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .q-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+      gap: 8px;
+    }
+
+    .q-btn {
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: #faf7f0;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .q-btn:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .q-btn[aria-current="step"] {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(43, 108, 176, 0.35);
+    }
+
+    .q-btn.is-done {
+      background: var(--success-bg);
+      border-color: #4ade80;
+      color: var(--success);
+    }
+
+    .q-btn[aria-current="step"].is-done {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+
+    /* Problem Card */
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .problem-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .problem-text {
+      font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+      font-weight: 800;
+      margin: 0 0 16px;
+      line-height: 1.55;
+      color: #1a202c;
+    }
+
+    .hl-num {
+      display: inline-block;
+      padding: 0 6px;
+      border-radius: 8px;
+      background: #fef08a;
+      color: #854d0e;
+    }
+
+    /* Step 1: Detective Classifier */
+    .detective-bar {
+      background: var(--surface-soft);
+      border: 2px dashed #e5c99b;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .detective-title {
+      font-weight: 800;
+      font-size: 1rem;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .strategy-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .strategy-btn {
+      flex: 1 1 190px;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .strategy-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .strategy-btn[aria-pressed="true"][data-type="add-back"] {
+      background: var(--accent-add-bg);
+      border-color: var(--accent-add);
+      color: #92400e;
+    }
+
+    .strategy-btn[aria-pressed="true"][data-type="mul"] {
+      background: var(--accent-mul-bg);
+      border-color: var(--accent-mul);
+      color: #115e59;
+    }
+
+    .strategy-btn[aria-pressed="true"][data-type="two-step"] {
+      background: var(--accent-two-bg);
+      border-color: var(--accent-two);
+      color: #5b21b6;
+    }
+
+    .detective-feedback {
+      margin: 10px 0 0;
+      font-weight: 700;
+      font-size: 0.95rem;
+      min-height: 1.5em;
+    }
+
+    /* Step 2: Interactive Manipulative Stage */
+    .stage {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stage-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .stage-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-tool {
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .btn-tool:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: var(--primary);
+    }
+
+    .btn-tool:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-tool.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-tool.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-tool.success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    /* Manipulative A: Add-back (Time Machine & Base-10) */
+    .addback-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .merged-part {
+      background: #ffffff;
+      border: 2px solid #86efac;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .merged-part-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #166534;
+    }
+
+    .zone-box {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .zone-box.dashed {
+      border-style: dashed;
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .zone-box.merged {
+      border-width: 3px;
+      border-color: #16a34a;
+      background: #f0fdf4;
+      padding: 18px;
+      gap: 12px;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.14);
+      grid-column: 1 / -1;
+    }
+
+    .zone-box.merged .zone-label {
+      font-size: 1.18rem;
+      color: #14532d;
+    }
+
+    .zone-box.merged .token-item {
+      width: 48px;
+      height: 48px;
+      font-size: 1.65rem;
+      border-width: 2px;
+    }
+
+    .zone-label {
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .token-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .token-item {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 2px solid rgba(0, 0, 0, 0.08);
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .token-item:hover {
+      transform: scale(1.1);
+    }
+
+    .token-item.counted {
+      background: #fef08a;
+      border-color: #ca8a04;
+      transform: scale(1.06);
+    }
+
+    /* Base-10 Blocks */
+    .base10-panel {
+      margin-top: 12px;
+      background: #ffffff;
+      border: 2px solid #bfdbfe;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .base10-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .tens-group, .ones-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 10px;
+      background: #f8fafc;
+      min-height: 54px;
+    }
+
+    .ten-rod {
+      width: 20px;
+      height: 62px;
+      border-radius: 5px;
+      background: repeating-linear-gradient(
+        to bottom,
+        #3b82f6 0px,
+        #3b82f6 5px,
+        #1d4ed8 5px,
+        #1d4ed8 6px
+      );
+      border: 1px solid #1e40af;
+      box-shadow: 0 2px 4px rgba(30, 64, 175, 0.25);
+    }
+
+    .one-cube {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: #facc15;
+      border: 2px solid #ca8a04;
+    }
+
+    /* Manipulative B: Multiplication Groups */
+    .groups-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      min-height: 110px;
+      align-items: flex-start;
+    }
+
+    .group-tray {
+      background: #ffffff;
+      border: 2px solid #5eead4;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      min-width: 108px;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.08);
+    }
+
+    .group-tray-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0f766e;
+      margin-bottom: 6px;
+    }
+
+    /* Manipulative C: Two-Step Box Builder */
+    .twostep-workbench {
+      display: grid;
+      gap: 14px;
+    }
+
+    .step-banner {
+      background: #ede9fe;
+      border-left: 5px solid #7c3aed;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      color: #4c1d95;
+    }
+
+    .bento-box {
+      background: #ffffff;
+      border: 3px solid #a78bfa;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      min-width: 150px;
+    }
+
+    .bento-box-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #5b21b6;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .live-math-strip {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Step 3: Answer Area */
+    .answer-panel {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .input-row label {
+      font-weight: 800;
+      font-size: 1.02rem;
+      min-width: 90px;
+    }
+
+    .eq-input {
+      flex: 1 1 220px;
+      min-height: 46px;
+      padding: 8px 14px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+    }
+
+    .ans-input {
+      width: 120px;
+      min-height: 46px;
+      padding: 8px 12px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-align: center;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+    }
+
+    .unit-label {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .feedback-box {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 1rem;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background: var(--success-bg);
+      border: 2px solid #4ade80;
+      color: var(--success);
+    }
+
+    .feedback-box.hint {
+      background: var(--warn-bg);
+      border: 2px solid #fbbf24;
+      color: #92400e;
+    }
+
+    /* Native Dialog */
+    dialog {
+      border: none;
+      border-radius: var(--radius);
+      padding: 0;
+      max-width: 560px;
+      width: calc(100% - 32px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-body {
+      padding: 24px;
+    }
+
+    .dialog-body h2 {
+      margin: 0 0 12px;
+      font-size: 1.35rem;
+    }
+
+    .dialog-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 14px;
+      }
+      .token-item {
+        width: 34px;
+        height: 34px;
+        font-size: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1>1217 數學學習扶助｜互動教具操作室</h1>
+        <p>先判斷題型，再動手操作教具，最後寫出算式與答案！</p>
+      </div>
+      <div class="header-actions">
+        <div class="pill-stat" id="score-pill" aria-live="polite">已完成：0 / 12 題 ⭐</div>
+        <button type="button" class="btn-header" id="btn-sound" aria-pressed="true">🔊 音效：開</button>
+        <button type="button" class="btn-header" id="btn-summary">📊 學習總覽</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="q-nav" aria-label="題目選單">
+      <div class="q-nav-top">
+        <span>點選題號切換題目（共 12 題）</span>
+        <span id="q-progress-text">第 1 題 / 共 12 題</span>
+      </div>
+      <div class="q-grid" id="q-grid"></div>
+    </nav>
+
+    <article class="card" aria-labelledby="problem-title">
+      <div class="problem-header">
+        <span class="q-badge" id="q-badge">第 1 題</span>
+        <button type="button" class="btn-tool" id="btn-reset-stage">🔄 重設本題教具</button>
+      </div>
+
+      <h2 class="problem-text" id="problem-title"></h2>
+
+      <!-- Step 1: Detective Classifier -->
+      <section class="detective-bar" aria-label="第一步：讀題小偵探">
+        <p class="detective-title">🕵️ 第一步：讀題小偵探 — 想一想這題要用哪種方法？</p>
+        <div class="strategy-group" id="strategy-group">
+          <button type="button" class="strategy-btn" data-type="add-back" aria-pressed="false">
+            <span>🔙</span>
+            <span><strong>推回去（加法）</strong><br><small>飛走/借出/拿走，問「原有」</small></span>
+          </button>
+          <button type="button" class="strategy-btn" data-type="mul" aria-pressed="false">
+            <span>📦</span>
+            <span><strong>一樣多很多次（乘法）</strong><br><small>1 組有幾個，問幾組共有</small></span>
+          </button>
+          <button type="button" class="strategy-btn" data-type="two-step" aria-pressed="false">
+            <span>🍱</span>
+            <span><strong>先裝 1 盒再乘（先加再乘）</strong><br><small>1 盒有 A 和 B，問幾盒共有</small></span>
+          </button>
+        </div>
+        <p class="detective-feedback" id="detective-feedback" aria-live="polite"></p>
+      </section>
+
+      <!-- Step 2: Manipulative Stage -->
+      <section class="stage" aria-label="第二步：動手操作教具">
+        <div class="stage-header">
+          <h3 class="stage-title" id="stage-title">🧩 第二步：動手操作教具</h3>
+          <div class="stage-controls" id="stage-controls"></div>
+        </div>
+        <div id="stage-body"></div>
+        <div class="live-math-strip" id="live-math-strip" aria-live="polite"></div>
+      </section>
+
+      <!-- Step 3: Answer Form -->
+      <section class="answer-panel" aria-label="第三步：寫出算式與答案">
+        <div id="equation-inputs"></div>
+        <div class="input-row">
+          <label for="ans-input">最後答案：</label>
+          <input type="number" id="ans-input" class="ans-input" inputmode="numeric" placeholder="？">
+          <span class="unit-label" id="unit-label">隻</span>
+        </div>
+
+        <div class="feedback-box" id="feedback-box" aria-live="polite"></div>
+
+        <div class="action-row">
+          <button type="button" class="btn-tool" id="btn-prev">⬅️ 上一題</button>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-tool success" id="btn-check">✅ 檢查答案</button>
+            <button type="button" class="btn-tool primary" id="btn-next">下一題 ➡️</button>
+          </div>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <dialog id="summary-dialog" aria-labelledby="summary-title" closedby="any">
+    <div class="dialog-body">
+      <h2 id="summary-title">📊 1217 學習扶助練習紀錄總覽</h2>
+      <p id="summary-intro"></p>
+      <ul id="summary-list" style="padding-left: 20px; max-height: 45vh; overflow-y: auto;"></ul>
+      <form method="dialog" class="dialog-footer">
+        <button type="submit" class="btn-tool primary" autofocus>繼續練習</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const QUESTIONS = [
+        {
+          id: 1,
+          type: 'add-back',
+          text: '花園裡原有一些蝴蝶，飛走 7 隻後，還剩下 12 隻，花園裡原有幾隻蝴蝶？',
+          a: 7,
+          b: 12,
+          ans: 19,
+          unit: '隻',
+          emoji: '🦋',
+          goneLabel: '飛走的蝴蝶',
+          leftLabel: '還剩下的蝴蝶',
+          useBase10: false
+        },
+        {
+          id: 2,
+          type: 'two-step',
+          text: '一盒壽司有 4 個鮭魚壽司和 3 個玉子燒壽司，請問 6 盒共有多少個壽司？',
+          a: 4,
+          b: 3,
+          groups: 6,
+          ans: 42,
+          unit: '個',
+          containerName: '盒',
+          emojiA: '🍣',
+          nameA: '鮭魚壽司',
+          emojiB: '🥚',
+          nameB: '玉子燒壽司'
+        },
+        {
+          id: 3,
+          type: 'mul',
+          text: '一串貢丸有 3 顆，8 串貢丸共有多少顆？',
+          perGroup: 3,
+          groups: 8,
+          ans: 24,
+          unit: '顆',
+          containerName: '串',
+          emoji: '🍡'
+        },
+        {
+          id: 4,
+          type: 'add-back',
+          text: '書架上原有一些故事書，借出 14 本後，還剩下 18 本，書架上原有幾本故事書？',
+          a: 14,
+          b: 18,
+          ans: 32,
+          unit: '本',
+          emoji: '📘',
+          goneLabel: '借出的故事書',
+          leftLabel: '還剩下的故事書',
+          useBase10: true
+        },
+        {
+          id: 5,
+          type: 'two-step',
+          text: '一袋糖果有 5 顆葡萄糖和 4 顆橘子糖，買了 7 袋，共有多少顆糖果？',
+          a: 5,
+          b: 4,
+          groups: 7,
+          ans: 63,
+          unit: '顆',
+          containerName: '袋',
+          emojiA: '🍇',
+          nameA: '葡萄糖',
+          emojiB: '🍊',
+          nameB: '橘子糖'
+        },
+        {
+          id: 6,
+          type: 'mul',
+          text: '一隻青蛙有 4 條腿，6 隻青蛙共有幾條腿？',
+          perGroup: 4,
+          groups: 6,
+          ans: 24,
+          unit: '條',
+          containerName: '隻青蛙',
+          emoji: '🐸',
+          subEmoji: '🦵'
+        },
+        {
+          id: 7,
+          type: 'two-step',
+          text: '一個便當盒裡有 2 塊雞塊和 6 顆花枝丸，8 個便當盒共有多少個炸物？',
+          a: 2,
+          b: 6,
+          groups: 8,
+          ans: 64,
+          unit: '個',
+          containerName: '個便當盒',
+          emojiA: '🍗',
+          nameA: '雞塊',
+          emojiB: '⚪',
+          nameB: '花枝丸'
+        },
+        {
+          id: 8,
+          type: 'add-back',
+          text: '盒子裡原有一些彈珠，弟弟拿走 9 顆後，還剩下 16 顆，盒子裡原有幾顆彈珠？',
+          a: 9,
+          b: 16,
+          ans: 25,
+          unit: '顆',
+          emoji: '🔮',
+          goneLabel: '弟弟拿走的彈珠',
+          leftLabel: '還剩下的彈珠',
+          useBase10: true
+        },
+        {
+          id: 9,
+          type: 'mul',
+          text: '一盒蛋黃酥有 6 顆，7 盒蛋黃酥共有多少顆？',
+          perGroup: 6,
+          groups: 7,
+          ans: 42,
+          unit: '顆',
+          containerName: '盒',
+          emoji: '🥮'
+        },
+        {
+          id: 10,
+          type: 'add-back',
+          text: '停車場裡原有一些車子，開走 13 輛後，還剩下 25 輛，停車場裡原有幾輛車子？',
+          a: 13,
+          b: 25,
+          ans: 38,
+          unit: '輛',
+          emoji: '🚗',
+          goneLabel: '開走的車子',
+          leftLabel: '還剩下的車子',
+          useBase10: true
+        },
+        {
+          id: 11,
+          type: 'mul',
+          text: '一盒彩色筆有 8 枝，5 盒彩色筆共有多少枝？',
+          perGroup: 8,
+          groups: 5,
+          ans: 40,
+          unit: '枝',
+          containerName: '盒',
+          emoji: '🖍️'
+        },
+        {
+          id: 12,
+          type: 'two-step',
+          text: '一籃水果有 3 顆水梨和 2 顆芒果，請問 9 籃共有多少顆水果？',
+          a: 3,
+          b: 2,
+          groups: 9,
+          ans: 45,
+          unit: '顆',
+          containerName: '籃',
+          emojiA: '🍐',
+          nameA: '水梨',
+          emojiB: '🥭',
+          nameB: '芒果'
+        }
+      ];
+
+      // App State
+      let currentIdx = 0;
+      let soundOn = true;
+      const solvedSet = new Set();
+      const userAnswers = {};
+      let stageState = {};
+
+      // Web Audio gentle feedback
+      let audioCtx = null;
+      function playTone(type) {
+        if (!soundOn) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          if (type === 'ok') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.09);
+            osc.frequency.setValueAtTime(783.99, now + 0.18);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+            osc.start(now);
+            osc.stop(now + 0.4);
+          } else if (type === 'pop') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(420, now);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          } else {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(280, now);
+            osc.frequency.setValueAtTime(220, now + 0.12);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.start(now);
+            osc.stop(now + 0.3);
+          }
+        } catch (_) {
+          // Ignore audio errors
+        }
+      }
+
+      // DOM refs
+      const qGrid = document.getElementById('q-grid');
+      const qBadge = document.getElementById('q-badge');
+      const qProgressText = document.getElementById('q-progress-text');
+      const problemTitle = document.getElementById('problem-title');
+      const scorePill = document.getElementById('score-pill');
+      const strategyButtons = document.querySelectorAll('.strategy-btn');
+      const detectiveFeedback = document.getElementById('detective-feedback');
+      const stageTitle = document.getElementById('stage-title');
+      const stageControls = document.getElementById('stage-controls');
+      const stageBody = document.getElementById('stage-body');
+      const liveMathStrip = document.getElementById('live-math-strip');
+      const equationInputs = document.getElementById('equation-inputs');
+      const ansInput = document.getElementById('ans-input');
+      const unitLabel = document.getElementById('unit-label');
+      const feedbackBox = document.getElementById('feedback-box');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnCheck = document.getElementById('btn-check');
+      const btnResetStage = document.getElementById('btn-reset-stage');
+      const btnSound = document.getElementById('btn-sound');
+      const btnSummary = document.getElementById('btn-summary');
+      const summaryDialog = document.getElementById('summary-dialog');
+      const summaryIntro = document.getElementById('summary-intro');
+      const summaryList = document.getElementById('summary-list');
+
+      // Highlight numbers inside problem text safely
+      function renderProblemText(text) {
+        problemTitle.replaceChildren();
+        const parts = text.split(/(\d+)/g);
+        for (const part of parts) {
+          if (/^\d+$/.test(part)) {
+            const span = document.createElement('span');
+            span.className = 'hl-num';
+            span.textContent = part;
+            problemTitle.appendChild(span);
+          } else {
+            problemTitle.appendChild(document.createTextNode(part));
+          }
+        }
+      }
+
+      function renderNav() {
+        qGrid.replaceChildren();
+        QUESTIONS.forEach((q, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'q-btn' + (solvedSet.has(q.id) ? ' is-done' : '');
+          btn.textContent = solvedSet.has(q.id) ? `${q.id} ✓` : `${q.id}`;
+          btn.setAttribute('aria-label', `第 ${q.id} 題${solvedSet.has(q.id) ? '（已完成）' : ''}`);
+          if (idx === currentIdx) {
+            btn.setAttribute('aria-current', 'step');
+          }
+          btn.addEventListener('click', () => loadQuestion(idx));
+          qGrid.appendChild(btn);
+        });
+        scorePill.textContent = `已完成：${solvedSet.size} / ${QUESTIONS.length} 題 ⭐`;
+      }
+
+      function initStageState(q) {
+        if (q.type === 'add-back') {
+          const totalOnes = (q.a % 10) + (q.b % 10);
+          const totalTens = Math.floor(q.a / 10) + Math.floor(q.b / 10);
+          stageState = {
+            pushedBack: 0,
+            merged: false,
+            countedCount: 0,
+            base10Tens: totalTens,
+            base10Ones: totalOnes
+          };
+        } else if (q.type === 'mul') {
+          stageState = {
+            currentGroups: 1,
+            countedTotal: 0
+          };
+        } else if (q.type === 'two-step') {
+          stageState = {
+            inBoxA: 0,
+            inBoxB: 0,
+            boxesCount: 1
+          };
+        }
+      }
+
+      function renderStage() {
+        const q = QUESTIONS[currentIdx];
+        stageControls.replaceChildren();
+        stageBody.replaceChildren();
+        liveMathStrip.replaceChildren();
+
+        if (q.type === 'add-back') {
+          renderAddBackStage(q);
+        } else if (q.type === 'mul') {
+          renderMulStage(q);
+        } else {
+          renderTwoStepStage(q);
+        }
+      }
+
+      // 1. Add-back Manipulative
+      function renderAddBackStage(q) {
+        stageTitle.textContent = '🔙 第二步：時光機推回去教具（把拿走／飛走的推回原來的地方）';
+
+        const btnPushOne = document.createElement('button');
+        btnPushOne.type = 'button';
+        btnPushOne.className = 'btn-tool primary';
+        btnPushOne.textContent = `⬅️ 推回 1 ${q.unit}`;
+        btnPushOne.disabled = stageState.pushedBack >= q.a;
+        btnPushOne.addEventListener('click', () => {
+          if (stageState.pushedBack < q.a) {
+            stageState.pushedBack++;
+            if (stageState.pushedBack === q.a) stageState.merged = true;
+            playTone('pop');
+            renderStage();
+          }
+        });
+
+        const btnPushAll = document.createElement('button');
+        btnPushAll.type = 'button';
+        btnPushAll.className = 'btn-tool success';
+        btnPushAll.textContent = `✨ 全部推回合併`;
+        btnPushAll.disabled = stageState.pushedBack >= q.a;
+        btnPushAll.addEventListener('click', () => {
+          stageState.pushedBack = q.a;
+          stageState.merged = true;
+          playTone('pop');
+          renderStage();
+        });
+
+        stageControls.append(btnPushOne, btnPushAll);
+
+        const layout = document.createElement('div');
+        layout.className = 'addback-layout';
+
+        // Gone box
+        const goneBox = document.createElement('div');
+        goneBox.className = 'zone-box dashed';
+        const remainingGone = q.a - stageState.pushedBack;
+        goneBox.innerHTML = `<div class="zone-label"><span>💨 ${q.goneLabel}</span><span>還有 ${remainingGone} ${q.unit}</span></div>`;
+        const goneTray = document.createElement('div');
+        goneTray.className = 'token-tray';
+        for (let i = 0; i < remainingGone; i++) {
+          const tok = document.createElement('button');
+          tok.type = 'button';
+          tok.className = 'token-item';
+          tok.textContent = q.emoji;
+          tok.setAttribute('aria-label', `點一下推回 1 ${q.unit}`);
+          tok.addEventListener('click', () => {
+            stageState.pushedBack++;
+            if (stageState.pushedBack === q.a) stageState.merged = true;
+            playTone('pop');
+            renderStage();
+          });
+          goneTray.appendChild(tok);
+        }
+        goneBox.appendChild(goneTray);
+
+        // Left box
+        const leftBox = document.createElement('div');
+        leftBox.className = 'zone-box';
+        leftBox.innerHTML = `<div class="zone-label"><span>📦 ${q.leftLabel}</span><span>${q.b} ${q.unit}</span></div>`;
+        const leftTray = document.createElement('div');
+        leftTray.className = 'token-tray';
+        for (let i = 0; i < q.b; i++) {
+          const tok = document.createElement('span');
+          tok.className = 'token-item';
+          tok.textContent = q.emoji;
+          tok.setAttribute('aria-hidden', 'true');
+          leftTray.appendChild(tok);
+        }
+        leftBox.appendChild(leftTray);
+
+        // Merged "Original" box (stacked top & bottom: pushed-back on top, remaining on bottom)
+        const mergedBox = document.createElement('div');
+        mergedBox.className = 'zone-box merged';
+        const currentOrig = q.b + stageState.pushedBack;
+        mergedBox.innerHTML = `<div class="zone-label"><span>🏠 原來共有（上：推回 ＋ 下：剩下）</span><span>目前共 ${currentOrig} ${q.unit}</span></div>`;
+
+        const pushedPart = document.createElement('div');
+        pushedPart.className = 'merged-part';
+        pushedPart.innerHTML = `<div class="merged-part-title">⬆️ 推回的部分（${stageState.pushedBack} ${q.unit}）</div>`;
+        const pushedTray = document.createElement('div');
+        pushedTray.className = 'token-tray';
+        for (let i = 0; i < stageState.pushedBack; i++) {
+          const tok = document.createElement('span');
+          tok.className = 'token-item';
+          tok.textContent = q.emoji;
+          tok.setAttribute('aria-hidden', 'true');
+          pushedTray.appendChild(tok);
+        }
+        pushedPart.appendChild(pushedTray);
+
+        const leftPart = document.createElement('div');
+        leftPart.className = 'merged-part';
+        leftPart.innerHTML = `<div class="merged-part-title">⬇️ 剩下的部分（${q.b} ${q.unit}）</div>`;
+        const mergedLeftTray = document.createElement('div');
+        mergedLeftTray.className = 'token-tray';
+        for (let i = 0; i < q.b; i++) {
+          const tok = document.createElement('span');
+          tok.className = 'token-item';
+          tok.textContent = q.emoji;
+          tok.setAttribute('aria-hidden', 'true');
+          mergedLeftTray.appendChild(tok);
+        }
+        leftPart.appendChild(mergedLeftTray);
+
+        mergedBox.append(pushedPart, leftPart);
+
+        layout.append(goneBox, leftBox, mergedBox);
+        stageBody.appendChild(layout);
+
+        // Base-10 panel for 2-digit addition problems
+        if (q.useBase10) {
+          const b10 = document.createElement('div');
+          b10.className = 'base10-panel';
+          const canRegroup = stageState.base10Ones >= 10;
+          b10.innerHTML = `<div class="zone-label"><span>🧱 十位棒與個位塊（${q.a} ＋ ${q.b} 進位幫手）</span><span>${stageState.base10Tens} 個十 ＋ ${stageState.base10Ones} 個一</span></div>`;
+          const row = document.createElement('div');
+          row.className = 'base10-row';
+
+          const tensDiv = document.createElement('div');
+          tensDiv.className = 'tens-group';
+          for (let i = 0; i < stageState.base10Tens; i++) {
+            const rod = document.createElement('div');
+            rod.className = 'ten-rod';
+            rod.title = '10';
+            tensDiv.appendChild(rod);
+          }
+
+          const onesDiv = document.createElement('div');
+          onesDiv.className = 'ones-group';
+          for (let i = 0; i < stageState.base10Ones; i++) {
+            const cube = document.createElement('div');
+            cube.className = 'one-cube';
+            cube.title = '1';
+            onesDiv.appendChild(cube);
+          }
+
+          row.append(tensDiv, onesDiv);
+          if (canRegroup) {
+            const btnRegroup = document.createElement('button');
+            btnRegroup.type = 'button';
+            btnRegroup.className = 'btn-tool primary';
+            btnRegroup.textContent = '✨ 個位滿 10 顆！按我換成 1 條十位棒';
+            btnRegroup.addEventListener('click', () => {
+              if (stageState.base10Ones >= 10) {
+                stageState.base10Ones -= 10;
+                stageState.base10Tens += 1;
+                playTone('ok');
+                renderStage();
+              }
+            });
+            row.appendChild(btnRegroup);
+          }
+          b10.appendChild(row);
+          stageBody.appendChild(b10);
+        }
+
+        liveMathStrip.textContent = stageState.pushedBack === q.a
+          ? `💡 推回完成！飛走/借出 ${q.a} ＋ 剩下 ${q.b} ＝ 原有 ${q.a + q.b} ${q.unit}`
+          : `💡 試著點擊上面的「推回 1 ${q.unit}」或「全部推回合併」，看看原來的數量會變多還是變少？`;
+      }
+
+      // 2. Multiplication Manipulative
+      function renderMulStage(q) {
+        stageTitle.textContent = `📦 第二步：分組排排看（每 1 ${q.containerName}有 ${q.perGroup} 個）`;
+
+        const btnAdd = document.createElement('button');
+        btnAdd.type = 'button';
+        btnAdd.className = 'btn-tool primary';
+        btnAdd.textContent = `➕ 多放 1 ${q.containerName}（目前 ${stageState.currentGroups} / ${q.groups}）`;
+        btnAdd.disabled = stageState.currentGroups >= q.groups;
+        btnAdd.addEventListener('click', () => {
+          if (stageState.currentGroups < q.groups) {
+            stageState.currentGroups++;
+            playTone('pop');
+            renderStage();
+          }
+        });
+
+        const btnSub = document.createElement('button');
+        btnSub.type = 'button';
+        btnSub.className = 'btn-tool';
+        btnSub.textContent = `➖ 減少 1 ${q.containerName}`;
+        btnSub.disabled = stageState.currentGroups <= 1;
+        btnSub.addEventListener('click', () => {
+          if (stageState.currentGroups > 1) {
+            stageState.currentGroups--;
+            playTone('pop');
+            renderStage();
+          }
+        });
+
+        const btnFillAll = document.createElement('button');
+        btnFillAll.type = 'button';
+        btnFillAll.className = 'btn-tool success';
+        btnFillAll.textContent = `✨ 直接放滿 ${q.groups} ${q.containerName}`;
+        btnFillAll.disabled = stageState.currentGroups >= q.groups;
+        btnFillAll.addEventListener('click', () => {
+          stageState.currentGroups = q.groups;
+          playTone('pop');
+          renderStage();
+        });
+
+        stageControls.append(btnAdd, btnSub, btnFillAll);
+
+        const grid = document.createElement('div');
+        grid.className = 'groups-grid';
+        for (let g = 1; g <= stageState.currentGroups; g++) {
+          const tray = document.createElement('div');
+          tray.className = 'group-tray';
+          tray.innerHTML = `<div class="group-tray-title">第 ${g} ${q.containerName}（${q.perGroup}${q.unit}）</div>`;
+          const toks = document.createElement('div');
+          toks.className = 'token-tray';
+          const icon = q.subEmoji || q.emoji;
+          for (let i = 0; i < q.perGroup; i++) {
+            const span = document.createElement('span');
+            span.className = 'token-item';
+            span.textContent = q.subEmoji ? `${q.emoji}` : icon;
+            if (q.subEmoji) span.title = '1 條腿';
+            toks.appendChild(span);
+          }
+          if (q.subEmoji) {
+            const note = document.createElement('div');
+            note.style.fontSize = '0.8rem';
+            note.style.color = '#0f766e';
+            note.style.fontWeight = '700';
+            note.textContent = `1 隻青蛙 4 條腿`;
+            tray.append(toks, note);
+          } else {
+            tray.appendChild(toks);
+          }
+          grid.appendChild(tray);
+        }
+        stageBody.appendChild(grid);
+
+        const adds = Array(stageState.currentGroups).fill(q.perGroup).join(' ＋ ');
+        const totalNow = q.perGroup * stageState.currentGroups;
+        liveMathStrip.textContent = `💡 連加：${adds} ＝ ${totalNow} ${q.unit} ｜ 也就是 ${q.perGroup} 的 ${stageState.currentGroups} 倍（${q.perGroup} × ${stageState.currentGroups}）`;
+      }
+
+      // 3. Two-Step Manipulative
+      function renderTwoStepStage(q) {
+        stageTitle.textContent = `🍱 第二步：先裝好 1 ${q.containerName}，再複製成 ${q.groups} ${q.containerName}！`;
+
+        const oneBoxReady = stageState.inBoxA === q.a && stageState.inBoxB === q.b;
+
+        const btnPutA = document.createElement('button');
+        btnPutA.type = 'button';
+        btnPutA.className = 'btn-tool';
+        btnPutA.textContent = `➕ 放入 1 個${q.nameA} ${q.emojiA} (${stageState.inBoxA}/${q.a})`;
+        btnPutA.disabled = stageState.inBoxA >= q.a;
+        btnPutA.addEventListener('click', () => {
+          if (stageState.inBoxA < q.a) {
+            stageState.inBoxA++;
+            playTone('pop');
+            renderStage();
+          }
+        });
+
+        const btnPutB = document.createElement('button');
+        btnPutB.type = 'button';
+        btnPutB.className = 'btn-tool';
+        btnPutB.textContent = `➕ 放入 1 個${q.nameB} ${q.emojiB} (${stageState.inBoxB}/${q.b})`;
+        btnPutB.disabled = stageState.inBoxB >= q.b;
+        btnPutB.addEventListener('click', () => {
+          if (stageState.inBoxB < q.b) {
+            stageState.inBoxB++;
+            playTone('pop');
+            renderStage();
+          }
+        });
+
+        const btnQuickBox = document.createElement('button');
+        btnQuickBox.type = 'button';
+        btnQuickBox.className = 'btn-tool primary';
+        btnQuickBox.textContent = `✨ 裝好第 1 ${q.containerName}`;
+        btnQuickBox.disabled = oneBoxReady;
+        btnQuickBox.addEventListener('click', () => {
+          stageState.inBoxA = q.a;
+          stageState.inBoxB = q.b;
+          playTone('pop');
+          renderStage();
+        });
+
+        const btnCopyBox = document.createElement('button');
+        btnCopyBox.type = 'button';
+        btnCopyBox.className = 'btn-tool success';
+        btnCopyBox.textContent = `📦 複製整${q.containerName}（目前 ${stageState.boxesCount}/${q.groups}）`;
+        btnCopyBox.disabled = !oneBoxReady || stageState.boxesCount >= q.groups;
+        btnCopyBox.addEventListener('click', () => {
+          if (oneBoxReady && stageState.boxesCount < q.groups) {
+            stageState.boxesCount++;
+            playTone('pop');
+            renderStage();
+          }
+        });
+
+        stageControls.append(btnPutA, btnPutB, btnQuickBox, btnCopyBox);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'twostep-workbench';
+
+        const banner = document.createElement('div');
+        banner.className = 'step-banner';
+        banner.textContent = oneBoxReady
+          ? `✅ 第一步完成！1 ${q.containerName}共有 ${q.a + q.b} ${q.unit}。現在按「複製整${q.containerName}」變成 ${q.groups} ${q.containerName}！`
+          : `👉 第一步：先把第 1 ${q.containerName}裝滿（${q.a} ${q.emojiA} 和 ${q.b} ${q.emojiB}）`;
+        wrap.appendChild(banner);
+
+        const grid = document.createElement('div');
+        grid.className = 'groups-grid';
+        for (let b = 1; b <= stageState.boxesCount; b++) {
+          const box = document.createElement('div');
+          box.className = 'bento-box';
+          const countA = b === 1 ? stageState.inBoxA : q.a;
+          const countB = b === 1 ? stageState.inBoxB : q.b;
+          box.innerHTML = `<div class="bento-box-title"><span>第 ${b} ${q.containerName}</span><span>共 ${countA + countB} ${q.unit}</span></div>`;
+          const toks = document.createElement('div');
+          toks.className = 'token-tray';
+          for (let i = 0; i < countA; i++) {
+            const s = document.createElement('span');
+            s.className = 'token-item';
+            s.textContent = q.emojiA;
+            toks.appendChild(s);
+          }
+          for (let i = 0; i < countB; i++) {
+            const s = document.createElement('span');
+            s.className = 'token-item';
+            s.textContent = q.emojiB;
+            toks.appendChild(s);
+          }
+          box.appendChild(toks);
+          grid.appendChild(box);
+        }
+        wrap.appendChild(grid);
+        stageBody.appendChild(wrap);
+
+        const perBox = stageState.inBoxA + stageState.inBoxB;
+        const total = perBox * stageState.boxesCount;
+        liveMathStrip.textContent = oneBoxReady
+          ? `💡 第一步：${q.a} ＋ ${q.b} ＝ ${q.a + q.b} ｜ 第二步：${q.a + q.b} × ${stageState.boxesCount} ＝ ${total} ${q.unit}`
+          : `💡 第 1 ${q.containerName}目前有：${stageState.inBoxA} ＋ ${stageState.inBoxB} ＝ ${perBox} ${q.unit}`;
+      }
+
+      // Equation Inputs
+      function renderEquationInputs(q) {
+        equationInputs.replaceChildren();
+        const saved = userAnswers[q.id] || {};
+        if (q.type === 'two-step') {
+          equationInputs.innerHTML = `
+            <div class="input-row" style="margin-bottom:8px;">
+              <label for="eq-step1">第一步算式：</label>
+              <input type="text" id="eq-step1" class="eq-input" placeholder="請寫出第一步算式">
+            </div>
+            <div class="input-row">
+              <label for="eq-step2">第二步算式：</label>
+              <input type="text" id="eq-step2" class="eq-input" placeholder="請寫出第二步算式">
+            </div>
+          `;
+          document.getElementById('eq-step1').value = saved.eq1 || '';
+          document.getElementById('eq-step2').value = saved.eq2 || '';
+        } else {
+          equationInputs.innerHTML = `
+            <div class="input-row">
+              <label for="eq-single">算式：</label>
+              <input type="text" id="eq-single" class="eq-input" placeholder="請寫出算式">
+            </div>
+          `;
+          document.getElementById('eq-single').value = saved.eq1 || '';
+        }
+        ansInput.value = saved.ans !== undefined ? saved.ans : '';
+        unitLabel.textContent = q.unit;
+      }
+
+      // Load a question
+      function loadQuestion(idx) {
+        currentIdx = idx;
+        const q = QUESTIONS[currentIdx];
+
+        qBadge.textContent = `第 ${q.id} 題`;
+        qProgressText.textContent = `第 ${q.id} 題 / 共 ${QUESTIONS.length} 題`;
+        renderProblemText(q.text);
+
+        // Reset detective classifier
+        strategyButtons.forEach((btn) => btn.setAttribute('aria-pressed', 'false'));
+        detectiveFeedback.textContent = '';
+
+        feedbackBox.className = 'feedback-box';
+        feedbackBox.textContent = '';
+
+        btnPrev.disabled = currentIdx === 0;
+        btnNext.disabled = currentIdx === QUESTIONS.length - 1;
+
+        initStageState(q);
+        renderNav();
+        renderStage();
+        renderEquationInputs(q);
+      }
+
+      // Detective strategy click
+      strategyButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const chosen = btn.dataset.type;
+          const q = QUESTIONS[currentIdx];
+          strategyButtons.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+          if (chosen === q.type) {
+            playTone('pop');
+            detectiveFeedback.style.color = '#15803d';
+            detectiveFeedback.textContent = '🌟 判斷正確！現在用下面的教具動手做做看吧！';
+          } else {
+            playTone('hint');
+            detectiveFeedback.style.color = '#b45309';
+            detectiveFeedback.textContent = '🤔 這個方法好像不太適合這題喔，請再仔細讀一次題目，重新選選看！';
+          }
+        });
+      });
+
+      // Smart Diagnostic Check (based on the 5 error types!)
+      btnCheck.addEventListener('click', () => {
+        const q = QUESTIONS[currentIdx];
+        const val = Number(ansInput.value.trim());
+
+        // Save user's inputs
+        userAnswers[q.id] = {
+          ans: ansInput.value.trim(),
+          eq1: document.getElementById(q.type === 'two-step' ? 'eq-step1' : 'eq-single')?.value || '',
+          eq2: document.getElementById('eq-step2')?.value || ''
+        };
+
+        if (!ansInput.value.trim()) {
+          feedbackBox.className = 'feedback-box show hint';
+          feedbackBox.textContent = '✏️ 請先在「最後答案」框框填入數字再檢查喔！';
+          ansInput.focus();
+          return;
+        }
+
+        if (val === q.ans) {
+          solvedSet.add(q.id);
+          playTone('ok');
+          feedbackBox.className = 'feedback-box show ok';
+          feedbackBox.textContent = `🎉 太棒了！答對了！答案就是 ${q.ans} ${q.unit}！`;
+          renderNav();
+          return;
+        }
+
+        // Diagnostic hints tailored to the 5 error types
+        playTone('hint');
+        feedbackBox.className = 'feedback-box show hint';
+
+        if (q.type === 'add-back') {
+          if (val === Math.abs(q.b - q.a)) {
+            feedbackBox.textContent = `🧐 你是不是看到「飛走／借出／拿走／開走」就用減法（${q.b} − ${q.a}）了呢？按上面的「✨ 全部推回合併」，看看原來的數量應該比 ${q.b} 多還是少！`;
+          } else if (q.useBase10 && val === q.ans - 10) {
+            feedbackBox.textContent = `🧱 算式方向對了，但個位相加滿 10 忘記進位囉！看看教具的「十位棒與個位塊」，按「✨ 個位滿 10 顆！按我換成 1 條十位棒」再數一次！`;
+          } else {
+            feedbackBox.textContent = `💡 再用上面的「時光機推回去教具」把 ${q.a} 和 ${q.b} 推回一起，仔細數數看一共有多少 ${q.unit}喔！`;
+          }
+        } else if (q.type === 'mul') {
+          if (val === q.perGroup + q.groups) {
+            feedbackBox.textContent = `🧐 ${q.perGroup} 和 ${q.groups} 的單位不一樣，不能直接相加（${q.perGroup} ＋ ${q.groups}）喔！點上面的「➕ 多放 1 ${q.containerName}」排排看！`;
+          } else {
+            feedbackBox.textContent = `💡 乘法口訣再想一想！可以用上面的教具放滿 ${q.groups} ${q.containerName}，用連加檢查 ${q.perGroup} × ${q.groups} 是多少喔！`;
+          }
+        } else if (q.type === 'two-step') {
+          if (val === q.a + q.b) {
+            feedbackBox.textContent = `🧐 ${q.a + q.b} 只是「1 ${q.containerName}」的數量喔！題目問的是「${q.groups} ${q.containerName}」，記得按上面的「📦 複製整${q.containerName}」做第二步乘法！`;
+          } else if (val === q.a * q.groups + q.b || val === q.b * q.groups + q.a) {
+            feedbackBox.textContent = `🧐 每一${q.containerName}裡都有「${q.nameA}」和「${q.nameB}」兩種東西喔！用上面的教具複製 ${q.groups} ${q.containerName}，看看兩種是不是都有 ${q.groups} 份！`;
+          } else if (val === q.a + q.b + q.groups) {
+            feedbackBox.textContent = `🧐 三個數字不能全部加在一起喔！要先算出「1 ${q.containerName}有幾個（${q.a}＋${q.b}）」，再乘以 ${q.groups} ${q.containerName}！`;
+          } else {
+            feedbackBox.textContent = `💡 再檢查一次第一步（${q.a} ＋ ${q.b}）和第二步（乘以 ${q.groups}），可以用上面的教具裝盒複製確認看看！`;
+          }
+        }
+      });
+
+      btnResetStage.addEventListener('click', () => {
+        initStageState(QUESTIONS[currentIdx]);
+        playTone('pop');
+        renderStage();
+      });
+
+      btnPrev.addEventListener('click', () => {
+        if (currentIdx > 0) loadQuestion(currentIdx - 1);
+      });
+
+      btnNext.addEventListener('click', () => {
+        if (currentIdx < QUESTIONS.length - 1) loadQuestion(currentIdx + 1);
+      });
+
+      btnSound.addEventListener('click', () => {
+        soundOn = !soundOn;
+        btnSound.setAttribute('aria-pressed', String(soundOn));
+        btnSound.textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關';
+      });
+
+      btnSummary.addEventListener('click', () => {
+        summaryIntro.textContent = `目前共完成 ${solvedSet.size} / ${QUESTIONS.length} 題！`;
+        summaryList.replaceChildren();
+        QUESTIONS.forEach((q) => {
+          const li = document.createElement('li');
+          const done = solvedSet.has(q.id);
+          li.textContent = `第 ${q.id} 題：${done ? '✅ 已完成' : '⬜ 尚未完成'}（正解：${q.ans} ${q.unit}）`;
+          li.style.marginBottom = '6px';
+          li.style.fontWeight = '700';
+          li.style.color = done ? '#15803d' : '#5b6875';
+          summaryList.appendChild(li);
+        });
+        summaryDialog.showModal();
+      });
+
+      // Fallback for browsers lacking dialog closedby="any"
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        summaryDialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, summaryDialog); });
+        summaryDialog.addEventListener('pointerup', (e) => {
+          if (pressedOutside && outside(e, summaryDialog)) summaryDialog.close();
+        });
+      }
+
+      // Initialize first question
+      loadQuestion(0);
+    })();
+  </script>
+</body>
+</html>
