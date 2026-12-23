@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三年級線上學習單｜紅樹林悲喜</title>
+  <style>
+    :root {
+      --primary: #1f7a63;
+      --primary-dark: #145343;
+      --primary-light: #e7f6f1;
+      --accent: #f59e0b;
+      --accent-light: #fffbeb;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --bg: #f0f7f4;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, #e6f4ef 0%, #f7faf9 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .app {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* 頂部進度條 */
+    .topbar {
+      background: var(--card);
+      border: 2px solid #cce3dc;
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(20, 83, 67, 0.06);
+    }
+
+    .topbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .progress-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #1f7a63);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* 主卡片 */
+    .card {
+      background: var(--card);
+      border: 2px solid #d5e6e0;
+      border-radius: 20px;
+      padding: 24px 26px;
+      box-shadow: 0 8px 24px rgba(20, 83, 67, 0.08);
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 26px;
+      color: var(--primary-dark);
+    }
+
+    h2 {
+      margin: 0 0 12px 0;
+      font-size: 22px;
+      color: var(--primary-dark);
+    }
+
+    .intro-banner {
+      background: var(--accent-light);
+      border: 2px solid #fcd34d;
+      border-left: 7px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 14px 0 18px 0;
+      font-size: 16px;
+    }
+
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 3px solid #cce3dc;
+      background: #0f172a;
+      margin: 14px 0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    }
+
+    .video-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .video-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 14px;
+      color: #0369a1;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* 學生資料表單 */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin: 16px 0 20px 0;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--primary-dark);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 17px;
+      font-family: inherit;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(31, 122, 99, 0.15);
+    }
+
+    /* 按鈕 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      font-size: 17px;
+      font-weight: 700;
+      font-family: inherit;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-accent:hover { background: #d97706; }
+
+    /* 題目區 */
+    .q-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .q-text {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: #0f172a;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 15px 18px;
+      font-size: 18px;
+      font-weight: 700;
+      font-family: inherit;
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .opt-btn.correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .opt-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-light);
+      color: #7f1d1d;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 16.5px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok {
+      background: #dcfce7;
+      border: 2px solid #22c55e;
+      color: #14532d;
+    }
+    .feedback.err {
+      background: var(--danger-light);
+      border: 2px solid #f87171;
+      color: #991b1b;
+    }
+
+    .actions-row {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* 著色互動區 */
+    .coloring-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .palette-bar {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .palette-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .current-color-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+    }
+
+    .current-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid #334155;
+      display: inline-block;
+    }
+
+    .btn, .opt-btn, .swatch, .colorable {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .swatch {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 2px #94a3b8;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .swatch:hover { transform: scale(1.1); }
+    .swatch.active {
+      box-shadow: 0 0 0 3px #0f172a;
+      transform: scale(1.14);
+    }
+
+    .svg-stage {
+      border: 3px solid #94a3b8;
+      border-radius: 16px;
+      background: #ffffff;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .svg-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    .colorable {
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .colorable:hover {
+      opacity: 0.85;
+    }
+
+    .tool-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* 證書區 */
+    .certificate {
+      border: 8px double #b45309;
+      border-radius: 18px;
+      padding: 26px 28px;
+      background: radial-gradient(circle at top, #fffef7 0%, #fef9e7 100%);
+      text-align: center;
+      position: relative;
+    }
+
+    .cert-ribbon {
+      font-size: 42px;
+      margin-bottom: 4px;
+    }
+
+    .cert-title {
+      font-size: 30px;
+      font-weight: 900;
+      color: #92400e;
+      letter-spacing: 3px;
+      margin: 0 0 6px 0;
+    }
+
+    .cert-sub {
+      font-size: 15px;
+      color: #78350f;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .cert-name {
+      font-size: 24px;
+      font-weight: 900;
+      color: #145343;
+      margin: 10px 0;
+      padding-bottom: 6px;
+      border-bottom: 2px dashed #d97706;
+      display: inline-block;
+      min-width: 260px;
+    }
+
+    .cert-body {
+      font-size: 17px;
+      color: #1f2937;
+      max-width: 620px;
+      margin: 10px auto 16px auto;
+      line-height: 1.7;
+    }
+
+    .cert-art-frame {
+      max-width: 480px;
+      margin: 12px auto 16px auto;
+      border: 3px solid #d97706;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .cert-art-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .cert-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1.5px solid #fde68a;
+      font-size: 15px;
+      font-weight: 700;
+      color: #78350f;
+    }
+
+    .stamp {
+      border: 3px solid #dc2626;
+      color: #dc2626;
+      border-radius: 50%;
+      width: 78px;
+      height: 78px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      transform: rotate(-10deg);
+      line-height: 1.2;
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .topbar, .no-print { display: none !important; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .certificate { border-width: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-row">
+        <div class="brand">🌿 三年級線上學習單｜紅樹林悲喜</div>
+        <div class="progress-label" id="progressText">準備出發</div>
+      </div>
+      <div class="progress-track" aria-label="學習進度">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <!-- 畫面 1：登入與導讀 -->
+      <section class="screen active" id="screenStart">
+        <h1>🦀 濕地小探險：紅樹林悲喜</h1>
+        <div class="intro-banner">
+          <strong>💡 小朋友看過來：</strong><br />
+          「紅樹林」是長在海邊泥土裡的特別樹木。以前的人為了保護海邊，在芳苑和香山濕地種了很多紅樹林，沒想到越長越多，反而讓住在泥灘地的小動物遇到麻煩了！<br />
+          <span style="font-size: 14.5px; color: #78350f;">請先一起看下面的影片，答對 5 個小關卡後，還可以幫濕地、小螃蟹、彈塗魚和水鳥塗上顏色、領取證書喔！</span>
+        </div>
+
+        <div class="video-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/hJDN8NxKtbo?rel=0"
+            title="公視《我們的島》紅樹林悲喜"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div style="text-align: right; margin-bottom: 10px;">
+          <a class="video-link" href="https://ourisland.pts.org.tw/content/771" target="_blank" rel="noopener noreferrer">
+            🔗 若影片無法播放，點這裡到公視《我們的島》網站觀看
+          </a>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="inputClass">班級（三年幾班）</label>
+            <input id="inputClass" type="text" placeholder="例如：忠班 或 1 班" maxlength="10" />
+          </div>
+          <div class="field">
+            <label for="inputNum">座號</label>
+            <input id="inputNum" type="text" placeholder="例如：05" maxlength="5" />
+          </div>
+          <div class="field">
+            <label for="inputName">姓名（會印在證書上）</label>
+            <input id="inputName" type="text" placeholder="請輸入你的名字" maxlength="12" />
+          </div>
+        </div>
+
+        <div class="feedback err" id="startError">請先填寫班級、座號和姓名，再開始闖關喔！</div>
+
+        <div class="actions-row">
+          <button class="btn btn-primary" id="btnStart">🚀 開始闖關！</button>
+        </div>
+      </section>
+
+      <!-- 畫面 2：問答闖關 -->
+      <section class="screen" id="screenQuiz">
+        <div class="q-badge" id="qBadge">第 1 關／共 5 關</div>
+        <div class="q-text" id="qText">題目載入中...</div>
+        <div class="options-list" id="optionsList"></div>
+        <div class="feedback" id="quizFeedback" aria-live="polite"></div>
+
+        <div class="actions-row">
+          <span></span>
+          <button class="btn btn-primary" id="btnNext" disabled>下一題 ➜</button>
+        </div>
+      </section>
+
+      <!-- 畫面 3：互動著色畫布 -->
+      <section class="screen" id="screenColor">
+        <h2>🎨 最後一關：幫快樂的濕地塗上顏色！</h2>
+        <p style="margin: 0 0 10px 0; font-size: 16px;">
+          我們已經幫你生成了一張包含<strong>濕地、紅樹林、小螃蟹（招潮蟹）、彈塗魚和水鳥</strong>的圖畫！
+          請先點選下面的<strong>顏色</strong>，再點圖片中想上色的地方吧！
+        </p>
+
+        <div class="coloring-layout">
+          <div class="palette-bar">
+            <div class="palette-header">
+              <span>👇 步驟 1：點選一個顏色</span>
+              <span class="current-color-pill">
+                目前顏色：<span class="current-dot" id="currentDot" style="background:#ef4444;"></span>
+                <span id="currentColorName">招潮蟹紅</span>
+              </span>
+            </div>
+            <div class="swatches" id="swatches"></div>
+          </div>
+
+          <div class="svg-stage" id="svgStage">
+            <!-- 互動著色 SVG -->
+            <svg id="wetlandSvg" viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg">
+              <!-- 天空 -->
+              <rect class="colorable" data-name="天空" x="0" y="0" width="800" height="230" fill="#ffffff" stroke="#334155" stroke-width="2" />
+
+              <!-- 太陽 -->
+              <circle class="colorable" data-name="太陽" cx="690" cy="75" r="42" fill="#ffffff" stroke="#334155" stroke-width="3" />
+              <g stroke="#334155" stroke-width="3" stroke-linecap="round">
+                <line x1="690" y1="18" x2="690" y2="28"/>
+                <line x1="690" y1="122" x2="690" y2="132"/>
+                <line x1="633" y1="75" x2="643" y2="75"/>
+                <line x1="737" y1="75" x2="747" y2="75"/>
+                <line x1="650" y1="35" x2="657" y2="42"/>
+                <line x1="723" y1="108" x2="730" y2="115"/>
+                <line x1="730" y1="35" x2="723" y2="42"/>
+                <line x1="657" y1="108" x2="650" y2="115"/>
+              </g>
+
+              <!-- 雲朵 1 -->
+              <path class="colorable" data-name="白雲" d="M120,95 C100,95 90,80 100,66 C105,50 128,45 142,56 C154,42 180,46 186,64 C204,64 212,82 198,95 Z" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+              <!-- 雲朵 2 -->
+              <path class="colorable" data-name="白雲" d="M410,85 C394,85 386,73 394,61 C398,48 418,45 430,54 C440,42 462,46 467,60 C482,60 488,75 476,85 Z" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+
+              <!-- 遠山 -->
+              <path class="colorable" data-name="遠山" d="M0,230 L0,185 Q110,130 230,185 Q350,145 470,195 Q590,150 710,190 L800,175 L800,230 Z" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+
+              <!-- 海水 / 河水 -->
+              <path class="colorable" data-name="海水" d="M0,230 L800,230 L800,310 Q600,295 400,315 Q200,335 0,305 Z" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+              <!-- 水波紋 -->
+              <path d="M290,262 Q315,254 340,262 T390,262" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M510,275 Q535,267 560,275 T610,275" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+
+              <!-- 濕地泥灘地 -->
+              <path class="colorable" data-name="濕地泥灘地" d="M0,305 Q200,335 400,315 Q600,295 800,310 L800,480 L0,480 Z" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+
+              <!-- 左側紅樹林叢（多株水筆仔，含支持根與胎生苗） -->
+              <g id="mangroveForest">
+                <!-- 後排較遠的紅樹林（第 1、2 株） -->
+                <g id="mangroveBack">
+                  <!-- 第 1 株：樹幹與弓形支持根 -->
+                  <path class="colorable" data-name="紅樹林樹幹" d="M36,215 L44,215 L45,275 L64,312 L57,315 L43,286 L40,318 L33,318 L36,285 L18,314 L12,310 L34,274 Z" fill="#ffffff" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+                  <!-- 第 1 株：層次樹葉 -->
+                  <path class="colorable" data-name="紅樹林樹葉" d="M10,218 Q4,195 22,188 Q20,165 42,165 Q62,162 66,184 Q84,190 76,214 Q55,226 10,218 Z" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+                  <path class="colorable" data-name="紅樹林樹葉" d="M22,196 Q38,184 58,196 Q46,210 22,196 Z" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+
+                  <!-- 第 2 株：樹幹與支持根 -->
+                  <path class="colorable" data-name="紅樹林樹幹" d="M168,232 L176,232 L178,280 L198,316 L191,319 L176,290 L173,322 L166,322 L169,289 L152,317 L146,313 L167,279 Z" fill="#ffffff" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+                  <!-- 第 2 株：樹葉 -->
+                  <path class="colorable" data-name="紅樹林樹葉" d="M140,235 Q134,212 154,205 Q158,184 178,188 Q196,188 198,208 Q214,216 202,236 Q172,246 140,235 Z" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+                </g>
+
+                <!-- 前排主紅樹林（第 3、4 株，細緻氣生根與水筆仔胎生苗） -->
+                <g id="mangroveFront">
+                  <!-- 第 3 株（主株）：分枝樹幹與多條弓形支持根 -->
+                  <path class="colorable" data-name="紅樹林樹幹" d="M98,210 L108,210 L114,185 L121,187 L113,222 L114,282 L146,342 L138,346 L112,298 L122,349 L114,351 L106,302 L98,354 L90,353 L97,300 L76,346 L68,342 L95,292 L58,334 L52,328 L94,280 L96,225 L82,190 L89,187 L98,210 Z" fill="#ffffff" stroke="#334155" stroke-width="2.8" stroke-linejoin="round"/>
+                  <!-- 第 3 株：多層尖葉樹冠 -->
+                  <path class="colorable" data-name="紅樹林樹葉" d="M52,216 Q38,198 52,180 Q50,154 74,152 Q86,130 112,138 Q134,132 144,154 Q168,158 164,184 Q178,202 158,218 Q132,230 105,226 Q75,230 52,216 Z" fill="#ffffff" stroke="#334155" stroke-width="2.8"/>
+                  <path class="colorable" data-name="紅樹林樹葉" d="M64,188 Q82,172 104,184 Q126,170 146,188 Q128,206 105,200 Q80,206 64,188 Z" fill="#ffffff" stroke="#334155" stroke-width="2.2"/>
+                  <!-- 水筆仔胎生苗（筆狀懸垂） -->
+                  <path class="colorable" data-name="水筆仔胎生苗" d="M72,222 L75,248 L71,252 L69,248 Z" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+                  <path class="colorable" data-name="水筆仔胎生苗" d="M136,222 L139,250 L135,254 L133,250 Z" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+                  <path class="colorable" data-name="水筆仔胎生苗" d="M150,218 L153,242 L149,246 L147,242 Z" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+
+                  <!-- 第 4 株（右側較小株）：支持根與樹冠 -->
+                  <path class="colorable" data-name="紅樹林樹幹" d="M214,255 L222,255 L223,296 L246,340 L239,343 L222,310 L220,346 L213,346 L215,309 L196,341 L190,337 L213,295 Z" fill="#ffffff" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path class="colorable" data-name="紅樹林樹葉" d="M186,258 Q176,240 192,228 Q196,206 218,208 Q240,206 244,228 Q262,238 250,258 Q220,268 186,258 Z" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+                  <path class="colorable" data-name="水筆仔胎生苗" d="M200,259 L202,281 L199,285 L197,281 Z" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+                  <path class="colorable" data-name="水筆仔胎生苗" d="M236,258 L238,279 L235,283 L233,279 Z" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+                </g>
+              </g>
+
+              <!-- 可愛小草叢 -->
+              <path class="colorable" data-name="海邊小草" d="M262,338 Q258,308 270,295 Q272,316 280,336 Q288,306 300,298 Q298,320 302,338 Z" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+
+              <!-- 水鳥（高蹺鴴/白鷺鷥風格） -->
+              <g id="waterBird" transform="translate(545, 195)">
+                <!-- 長腳 -->
+                <path d="M68,118 L64,175 L50,178 M88,118 L95,175 L110,178" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+                <!-- 身體 -->
+                <path class="colorable" data-name="水鳥身體" d="M28,88 C28,58 75,50 112,68 C126,75 134,88 128,100 C115,120 55,125 32,104 Z" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+                <!-- 翅膀 -->
+                <path class="colorable" data-name="水鳥翅膀" d="M52,78 C75,68 108,74 122,90 C102,102 68,102 52,88 Z" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+                <!-- 脖子與頭 -->
+                <path class="colorable" data-name="水鳥頭和脖子" d="M35,88 C22,68 25,35 38,24 C48,16 62,22 60,36 C58,48 48,60 52,80 Z" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+                <!-- 長嘴 -->
+                <polygon class="colorable" data-name="水鳥嘴巴" points="28,28 -18,34 29,37" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+                <!-- 眼睛 -->
+                <circle cx="42" cy="30" r="3.5" fill="#0f172a"/>
+              </g>
+
+              <!-- 彈塗魚 -->
+              <g id="mudskipper" transform="translate(335, 365)">
+                <!-- 尾鰭 -->
+                <path class="colorable" data-name="彈塗魚尾巴" d="M120,42 L152,25 L146,45 L152,65 Z" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+                <!-- 背鰭 -->
+                <path class="colorable" data-name="彈塗魚背鰭" d="M46,24 Q62,-2 82,20 Q96,6 106,28 Z" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+                <!-- 身體 -->
+                <path class="colorable" data-name="彈塗魚身體" d="M12,48 C10,24 45,18 85,24 C108,28 124,36 126,45 C124,56 96,64 58,64 C28,64 14,58 12,48 Z" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+                <!-- 胸鰭（像小腳） -->
+                <path class="colorable" data-name="彈塗魚胸鰭" d="M42,56 Q34,74 52,74 Q58,66 56,56 Z" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+                <!-- 凸凸大眼睛 -->
+                <circle class="colorable" data-name="彈塗魚眼睛" cx="28" cy="22" r="9" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+                <circle class="colorable" data-name="彈塗魚眼睛" cx="42" cy="22" r="9" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+                <circle cx="28" cy="22" r="3.5" fill="#0f172a"/>
+                <circle cx="42" cy="22" r="3.5" fill="#0f172a"/>
+                <!-- 微笑 -->
+                <path d="M16,46 Q24,52 32,46" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+
+              <!-- 招潮蟹（小螃蟹） -->
+              <g id="crab" transform="translate(105, 365)">
+                <!-- 蟹腳 -->
+                <g stroke="#334155" stroke-width="4" stroke-linecap="round" fill="none">
+                  <path d="M45,62 L22,74 L12,90"/>
+                  <path d="M48,70 L28,86 L24,100"/>
+                  <path d="M115,62 L138,74 L148,90"/>
+                  <path d="M112,70 L132,86 L136,100"/>
+                </g>
+                <!-- 大螯（招潮蟹特色） -->
+                <path class="colorable" data-name="小螃蟹大螯" d="M110,48 C135,10 185,12 182,42 C180,58 152,58 142,46 C154,50 165,44 162,38 C148,42 135,54 114,56 Z" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+                <!-- 小螯 -->
+                <path class="colorable" data-name="小螃蟹小螯" d="M46,50 C30,36 16,42 22,56 C28,62 42,60 48,56 Z" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+                <!-- 蟹殼 -->
+                <ellipse class="colorable" data-name="小螃蟹身體" cx="80" cy="60" rx="40" ry="26" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+                <!-- 眼柄與眼睛 -->
+                <line x1="66" y1="36" x2="62" y2="20" stroke="#334155" stroke-width="3"/>
+                <line x1="94" y1="36" x2="98" y2="20" stroke="#334155" stroke-width="3"/>
+                <circle cx="62" cy="18" r="5.5" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+                <circle cx="98" cy="18" r="5.5" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+                <circle cx="62" cy="18" r="2.2" fill="#0f172a"/>
+                <circle cx="98" cy="18" r="2.2" fill="#0f172a"/>
+                <!-- 微笑 -->
+                <path d="M70,64 Q80,72 90,64" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="actions-row">
+            <div class="tool-buttons">
+              <button class="btn btn-secondary" id="btnUndoColor">↩️ 復原上一步</button>
+              <button class="btn btn-secondary" id="btnResetColor">🔄 清空重畫</button>
+            </div>
+            <button class="btn btn-accent" id="btnFinishColor">🏆 完成著色，領取證書！</button>
+          </div>
+          <div class="feedback err" id="colorError">請至少幫圖片塗上 3 個地方的顏色，再領取證書喔！</div>
+        </div>
+      </section>
+
+      <!-- 畫面 4：學習證書 -->
+      <section class="screen" id="screenCert">
+        <div class="certificate">
+          <div class="cert-ribbon">🏅</div>
+          <h2 class="cert-title">濕地小小守護員證書</h2>
+          <div class="cert-sub">公視《我們的島》紅樹林悲喜｜三年級線上學習單</div>
+
+          <div class="cert-name" id="certStudentName">三年 1 班 01 號 小朋友</div>
+
+          <div class="cert-body">
+            恭喜你成功完成所有關卡（<strong>答對 5 / 5 題</strong>），並親手創作了美麗的濕地圖畫！<br />
+            你已經學會了：<strong>種樹也要看地方，愛護開闊的泥灘地</strong>，讓招潮蟹、彈塗魚和水鳥都能擁有快樂的家！
+          </div>
+
+          <div class="cert-art-frame">
+            <img id="certArtworkImg" alt="學生著色的濕地作品" />
+          </div>
+
+          <div class="cert-footer">
+            <div id="certDate">頒發日期：2026 年 12 月 23 日</div>
+            <div class="stamp">認證<br/>過關！</div>
+          </div>
+        </div>
+
+        <div class="actions-row no-print">
+          <div class="tool-buttons">
+            <button class="btn btn-secondary" id="btnDownloadPng">💾 下載我的畫作</button>
+            <button class="btn btn-secondary" id="btnReplay">🔁 再玩一次</button>
+          </div>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ 列印證書</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // 題庫設計（三年級簡單概念）
+    const QUESTIONS = [
+      {
+        title: "「紅樹林」通常生長在什麼地方？",
+        options: [
+          "高高的山上",
+          "河水和海水交界的海邊泥灘地",
+          "乾乾的沙漠裡"
+        ],
+        answerIndex: 1,
+        hint: "提示：紅樹林喜歡有鹹鹹的海水和泥巴的地方喔！",
+        okMsg: "答對了！紅樹林生長在河水和海水交界的海邊泥灘地。"
+      },
+      {
+        title: "以前的人為什麼要在芳苑和香山的海邊種紅樹林？",
+        options: [
+          "想保護海岸、讓海邊看起來綠綠的",
+          "想在樹上蓋遊樂園",
+          "想在海邊種蘋果樹"
+        ],
+        answerIndex: 0,
+        hint: "提示：以前的人是為了保護海岸和綠化環境才種樹的。",
+        okMsg: "太棒了！原本是想保護海岸、綠化海邊。"
+      },
+      {
+        title: "當紅樹林長得太多、太密時，原本住在泥灘地的哪些動物會找不到家？",
+        options: [
+          "大象和長頸鹿",
+          "招潮蟹、彈塗魚和水鳥",
+          "北極熊和企鵝"
+        ],
+        answerIndex: 1,
+        hint: "提示：想一想在海邊泥灘地爬來爬去和飛來找食物的動物！",
+        okMsg: "沒錯！招潮蟹、彈塗魚和水鳥都需要開闊的泥灘地喔。"
+      },
+      {
+        title: "是非題：「只要是種樹，不管種在哪裡，一定都是好事。」這句話對嗎？",
+        options: [
+          "○ 對的，種越多越好",
+          "× 不一定，種在不適合的地方可能會影響原本的生態"
+        ],
+        answerIndex: 1,
+        hint: "提示：芳苑和香山原本沒有紅樹林，種太多反而讓小螃蟹和水鳥失去家喔！",
+        okMsg: "答對了！種樹也要看地方，保護原本的環境也很重要！"
+      },
+      {
+        title: "為了讓小螃蟹和水鳥找回原本的家，大家在濕地做了什麼努力？",
+        options: [
+          "幫忙清除多餘的紅樹林，還給動物開闊的泥灘地",
+          "把海水全部抽乾",
+          "蓋一座很高的水泥牆"
+        ],
+        answerIndex: 0,
+        hint: "提示：要讓泥灘地變回原本開闊的樣子，需要減少過多的紅樹林。",
+        okMsg: "太厲害了！你全部闖關成功！接下來可以去幫濕地畫作塗顏色囉！"
+      }
+    ];
+
+    // 調色盤顏色
+    const PALETTE = [
+      { name: "招潮蟹紅", hex: "#ef4444" },
+      { name: "太陽亮黃", hex: "#facc15" },
+      { name: "水鳥橘", hex: "#f97316" },
+      { name: "紅樹林綠", hex: "#16a34a" },
+      { name: "嫩草淺綠", hex: "#84cc16" },
+      { name: "天空淺藍", hex: "#7dd3fc" },
+      { name: "海水湛藍", hex: "#0284c7" },
+      { name: "彈塗魚灰藍", hex: "#64748b" },
+      { name: "泥灘大地棕", hex: "#a16207" },
+      { name: "樹幹深棕", hex: "#78350f" },
+      { name: "花朵粉紅", hex: "#f472b6" },
+      { name: "夢幻紫", hex: "#a855f7" },
+      { name: "純潔白（橡皮擦）", hex: "#ffffff" }
+    ];
+
+    // 狀態
+    let student = { cls: "", num: "", name: "" };
+    let currentQ = 0;
+    let currentColor = PALETTE[0];
+    let colorHistory = [];
+    let coloredCount = 0;
+    let generatedPngUrl = "";
+
+    // DOM 元素
+    const screens = {
+      start: document.getElementById("screenStart"),
+      quiz: document.getElementById("screenQuiz"),
+      color: document.getElementById("screenColor"),
+      cert: document.getElementById("screenCert")
+    };
+    const progressText = document.getElementById("progressText");
+    const progressFill = document.getElementById("progressFill");
+
+    function showScreen(key) {
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      screens[key].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateProgress(step, total, label) {
+      progressText.textContent = label;
+      progressFill.style.width = `${Math.round((step / total) * 100)}%`;
+    }
+
+    // 開始闖關
+    document.getElementById("btnStart").addEventListener("click", () => {
+      const cls = document.getElementById("inputClass").value.trim();
+      const num = document.getElementById("inputNum").value.trim();
+      const name = document.getElementById("inputName").value.trim();
+      const err = document.getElementById("startError");
+
+      if (!cls || !num || !name) {
+        err.classList.add("show");
+        return;
+      }
+      err.classList.remove("show");
+      student = { cls, num, name };
+      currentQ = 0;
+      renderQuestion();
+      showScreen("quiz");
+    });
+
+    // 渲染題目
+    function renderQuestion() {
+      const q = QUESTIONS[currentQ];
+      updateProgress(currentQ, QUESTIONS.length + 1, `第 ${currentQ + 1} 關／共 ${QUESTIONS.length} 關`);
+      document.getElementById("qBadge").textContent = `第 ${currentQ + 1} 關／共 ${QUESTIONS.length} 關`;
+      document.getElementById("qText").textContent = q.title;
+
+      const list = document.getElementById("optionsList");
+      const fb = document.getElementById("quizFeedback");
+      const btnNext = document.getElementById("btnNext");
+
+      list.innerHTML = "";
+      fb.className = "feedback";
+      fb.textContent = "";
+      btnNext.disabled = true;
+      btnNext.textContent = currentQ === QUESTIONS.length - 1 ? "前往著色畫圖 🎨" : "下一題 ➜";
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = optText;
+        btn.addEventListener("click", () => handleAnswer(idx, btn));
+        list.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(idx, clickedBtn) {
+      const q = QUESTIONS[currentQ];
+      const fb = document.getElementById("quizFeedback");
+      const allBtns = document.querySelectorAll("#optionsList .opt-btn");
+
+      allBtns.forEach(b => b.classList.remove("wrong"));
+
+      if (idx === q.answerIndex) {
+        clickedBtn.classList.add("correct");
+        allBtns.forEach(b => (b.disabled = true));
+        fb.className = "feedback show ok";
+        fb.textContent = `✅ ${q.okMsg}`;
+        document.getElementById("btnNext").disabled = false;
+      } else {
+        clickedBtn.classList.add("wrong");
+        fb.className = "feedback show err";
+        fb.textContent = `❌ 還差一點點！${q.hint}`;
+      }
+    }
+
+    document.getElementById("btnNext").addEventListener("click", () => {
+      if (currentQ < QUESTIONS.length - 1) {
+        currentQ++;
+        renderQuestion();
+      } else {
+        updateProgress(QUESTIONS.length, QUESTIONS.length + 1, "最後關卡：濕地著色 🎨");
+        showScreen("color");
+      }
+    });
+
+    // 建立調色盤
+    const swatchesEl = document.getElementById("swatches");
+    const currentDot = document.getElementById("currentDot");
+    const currentColorName = document.getElementById("currentColorName");
+
+    PALETTE.forEach((c, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "swatch" + (i === 0 ? " active" : "");
+      btn.style.backgroundColor = c.hex;
+      btn.title = c.name;
+      btn.setAttribute("aria-label", c.name);
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        currentColor = c;
+        currentDot.style.backgroundColor = c.hex;
+        currentColorName.textContent = c.name;
+      });
+      swatchesEl.appendChild(btn);
+    });
+
+    // 綁定 SVG 點擊著色
+    const colorables = document.querySelectorAll("#wetlandSvg .colorable");
+    colorables.forEach(el => {
+      el.addEventListener("click", () => {
+        const prevFill = el.getAttribute("fill") || "#ffffff";
+        if (prevFill.toLowerCase() === currentColor.hex.toLowerCase()) return;
+        colorHistory.push({ el, prevFill });
+        el.setAttribute("fill", currentColor.hex);
+        updateColoredCount();
+        document.getElementById("colorError").classList.remove("show");
+      });
+    });
+
+    function updateColoredCount() {
+      let count = 0;
+      colorables.forEach(el => {
+        const f = (el.getAttribute("fill") || "#ffffff").toLowerCase();
+        if (f !== "#ffffff") count++;
+      });
+      coloredCount = count;
+    }
+
+    document.getElementById("btnUndoColor").addEventListener("click", () => {
+      const last = colorHistory.pop();
+      if (last) {
+        last.el.setAttribute("fill", last.prevFill);
+        updateColoredCount();
+      }
+    });
+
+    document.getElementById("btnResetColor").addEventListener("click", () => {
+      colorables.forEach(el => el.setAttribute("fill", "#ffffff"));
+      colorHistory = [];
+      coloredCount = 0;
+    });
+
+    // 將 SVG 轉為 PNG DataURL 以顯示在證書上並提供下載
+    function exportSvgToPng(callback) {
+      const svg = document.getElementById("wetlandSvg");
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(svg);
+      const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 800;
+        canvas.height = 480;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, 800, 480);
+        ctx.drawImage(img, 0, 0, 800, 480);
+        URL.revokeObjectURL(url);
+        callback(canvas.toDataURL("image/png"));
+      };
+      img.src = url;
+    }
+
+    document.getElementById("btnFinishColor").addEventListener("click", () => {
+      if (coloredCount < 3) {
+        document.getElementById("colorError").classList.add("show");
+        return;
+      }
+      exportSvgToPng((pngUrl) => {
+        generatedPngUrl = pngUrl;
+        document.getElementById("certArtworkImg").src = pngUrl;
+        document.getElementById("certStudentName").textContent =
+          `三年 ${student.cls}　${student.num} 號　${student.name}`;
+        const now = new Date();
+        document.getElementById("certDate").textContent =
+          `頒發日期：${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日`;
+        updateProgress(QUESTIONS.length + 1, QUESTIONS.length + 1, "🎉 恭喜完成！領取證書");
+        showScreen("cert");
+      });
+    });
+
+    document.getElementById("btnDownloadPng").addEventListener("click", () => {
+      if (!generatedPngUrl) return;
+      const a = document.createElement("a");
+      a.href = generatedPngUrl;
+      a.download = `${student.name || "濕地"}_紅樹林著色畫.png`;
+      a.click();
+    });
+
+    document.getElementById("btnReplay").addEventListener("click", () => {
+      currentQ = 0;
+      colorables.forEach(el => el.setAttribute("fill", "#ffffff"));
+      colorHistory = [];
+      coloredCount = 0;
+      updateProgress(0, QUESTIONS.length + 1, "準備出發");
+      showScreen("start");
+    });
+  </script>
+</body>
+</html>
